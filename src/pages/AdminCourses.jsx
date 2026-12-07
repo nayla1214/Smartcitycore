@@ -305,55 +305,87 @@ const AdminCourses = () => {
 
   // La función está al nivel del componente,
   // para que ambos botones puedan utilizarla.
-  const deleteCourse = async (course) => {
-    if (saving || !course) return;
+ const deleteCourse = async (course) => {
+  if (saving || !course) return;
 
-    const confirmed = window.confirm(
-      `¿Eliminar definitivamente el curso "${course.name}"? Esta acción no se puede deshacer.`
-    );
+  const confirmed = window.confirm(
+    `¿Eliminar definitivamente el curso "${course.name}"?\n\n` +
+    'También se eliminarán sus módulos, temas, videos, ' +
+    'evaluaciones, asignaciones docentes, inscripciones, ' +
+    'progreso, notas, encuestas y certificados asociados.\n\n' +
+    'Las cuentas de los usuarios se conservarán.\n\n' +
+    'Esta acción no se puede deshacer.'
+  );
 
-    if (!confirmed) return;
+  if (!confirmed) return;
 
-    setSaving(true);
+  const confirmationName = window.prompt(
+    'Para confirmar, escribe exactamente el nombre del curso:\n\n' +
+    course.name
+  );
+
+  if (confirmationName === null) return;
+
+  if (
+    confirmationName.trim() !==
+    String(course.name).trim()
+  ) {
     clearMessages();
 
-    try {
-      const response = await api.post(
-        `/courses/${course.id}/delete`,
-        {}
-      );
+    setError(
+      'El nombre no coincide. El curso no se eliminó.'
+    );
 
-      setCourses((current) =>
-        current.filter(
-          (item) => String(item.id) !== String(course.id)
-        )
-      );
+    return;
+  }
 
-      if (String(selectedId) === String(course.id)) {
-        setSelectedId(null);
-        setModuleForm(null);
+  setSaving(true);
+  clearMessages();
+
+  try {
+    const response = await api.post(
+      `/courses/${course.id}/delete`,
+      {
+        confirmationName:
+          confirmationName.trim(),
       }
+    );
 
-      if (
-        courseForm?.id &&
-        String(courseForm.id) === String(course.id)
-      ) {
-        setCourseForm(null);
-      }
+    setCourses((current) =>
+      current.filter(
+        (item) =>
+          String(item.id) !== String(course.id)
+      )
+    );
 
-      setMessage(
-        response?.message ||
-          'Curso eliminado correctamente.'
-      );
-    } catch (requestError) {
-      setError(
-        requestError.message ||
-          'No se pudo eliminar el curso.'
-      );
-    } finally {
-      setSaving(false);
+    if (
+      String(selectedId) === String(course.id)
+    ) {
+      setSelectedId(null);
+      setModuleForm(null);
     }
-  };
+
+    if (
+      courseForm?.id &&
+      String(courseForm.id) ===
+        String(course.id)
+    ) {
+      setCourseForm(null);
+    }
+
+    setMessage(
+      response?.message ||
+        'Curso eliminado correctamente.'
+    );
+  } catch (requestError) {
+    setError(
+      requestError.message ||
+        'No se pudo eliminar el curso.'
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 
   if (user?.role !== 'ADMIN') {
     return (

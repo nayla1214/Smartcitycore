@@ -1,4 +1,6 @@
 import logoSmartCity from '../assets/logo-smartcity-transparente.png';
+import logoUnesum from '../assets/logounesum.png';
+import logoTic from '../assets/logotic.png';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -44,38 +46,56 @@ export const buildCertificateExample = (
     );
   }
 
-  const formattedScore = score.toLocaleString('es-EC', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const formattedScore = score.toLocaleString(
+    'es-EC',
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
 
-  const formattedDate = date.toLocaleDateString('es-EC', {
-    timeZone: 'America/Guayaquil',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const formattedDate = date.toLocaleDateString(
+    'es-EC',
+    {
+      timeZone: 'America/Guayaquil',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }
+  );
 
-  const logoUrl = new URL(
-    logoSmartCity,
-    window.location.href
-  ).href;
+  const assetUrl = (asset) =>
+    new URL(
+      asset,
+      window.location.href
+    ).href;
+
+  const smartCityUrl = assetUrl(logoSmartCity);
+  const unesumUrl = assetUrl(logoUnesum);
+  const ticUrl = assetUrl(logoTic);
 
   const decoration = `
-    <svg viewBox="0 0 400 250"
-      preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      viewBox="0 0 400 250"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path
         d="M0 0H400V250C310 220 250 115 170 65S60 15 0 0Z"
-        fill="#17345c"/>
+        fill="#17345c"
+      />
       <path
         d="M65 0H400V180C295 146 230 60 65 0Z"
-        fill="#294878"/>
+        fill="#294878"
+      />
       <path
         d="M0 0H35C190 45 250 170 400 220V234C245 185 185 58 0 0Z"
-        fill="#c49a46"/>
+        fill="#c49a46"
+      />
       <path
         d="M155 0H177L400 116V128Z"
-        fill="#e6c879"/>
+        fill="#e6c879"
+      />
     </svg>
   `;
 
@@ -83,13 +103,28 @@ export const buildCertificateExample = (
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
   <title>Certificado de aprobación</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+.academic-hours {
+  margin: 0 0 4mm;
+  color: #526178;
+  font-size: 13px;
+  line-height: 1.5;
+}
 
+.academic-hours strong {
+  color: #17345c;
+}
     body {
       margin: 0;
       background: #e9eef5;
@@ -109,7 +144,9 @@ export const buildCertificateExample = (
       line-height: 1.6;
     }
 
-    .toolbar p { margin: 0; }
+    .toolbar p {
+      margin: 0;
+    }
 
     .toolbar button {
       min-height: 44px;
@@ -121,6 +158,11 @@ export const buildCertificateExample = (
       font: inherit;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .toolbar button:focus-visible {
+      outline: 3px solid #c49a46;
+      outline-offset: 3px;
     }
 
     .preview {
@@ -160,7 +202,10 @@ export const buildCertificateExample = (
       height: 100%;
     }
 
-    .top { top: 0; right: 0; }
+    .top {
+      top: 0;
+      right: 0;
+    }
 
     .bottom {
       bottom: 0;
@@ -177,14 +222,49 @@ export const buildCertificateExample = (
 
     .heading {
       display: flex;
+      align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+      height: 26mm;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10mm;
+      height: 26mm;
+    }
+
+    .logo-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30mm;
+      height: 26mm;
     }
 
     .logo {
       display: block;
-      width: 26mm;
-      height: 26mm;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      object-position: center;
+    }
+
+    .logo-smartcity {
+      max-width: 26mm;
+      max-height: 26mm;
+    }
+
+    .logo-unesum {
+      max-width: 25mm;
+      max-height: 25mm;
+    }
+
+    .logo-tic {
+      max-width: 30mm;
+      max-height: 24mm;
     }
 
     .content {
@@ -281,7 +361,9 @@ export const buildCertificateExample = (
       text-align: center;
     }
 
-    .signature-space { height: 11mm; }
+    .signature-space {
+      height: 11mm;
+    }
 
     .signature-line {
       width: 75mm;
@@ -316,9 +398,18 @@ export const buildCertificateExample = (
     }
 
     @media print {
-      body { background: white; }
-      .toolbar { display: none; }
-      .preview { padding: 0; overflow: visible; }
+      body {
+        background: white;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .preview {
+        padding: 0;
+        overflow: visible;
+      }
 
       .certificate {
         margin: 0;
@@ -344,42 +435,95 @@ export const buildCertificateExample = (
       Para descargarlo, selecciona «Guardar como PDF».
     </p>
 
-    <button type="button" onclick="window.print()">
+    <button
+      type="button"
+      onclick="window.print()"
+    >
       Imprimir / Guardar PDF
     </button>
   </div>
 
   <div class="preview">
-    <main class="certificate"
-      aria-label="Certificado de aprobación">
-      <div class="frame" aria-hidden="true"></div>
+    <main
+      class="certificate"
+      aria-label="Certificado de aprobación"
+    >
+      <div
+        class="frame"
+        aria-hidden="true"
+      ></div>
 
-      <div class="decoration top">${decoration}</div>
-      <div class="decoration bottom">${decoration}</div>
+      <div class="decoration top">
+        ${decoration}
+      </div>
+
+      <div class="decoration bottom">
+        ${decoration}
+      </div>
 
       <header class="heading">
-        <img class="logo"
-          src="${escapeHtml(logoUrl)}"
-          alt="SMART CITY CORE">
+        <div
+          class="logos"
+          aria-label="Instituciones y proyecto"
+        >
+          <div class="logo-slot">
+            <img
+              class="logo logo-smartcity"
+              src="${escapeHtml(smartCityUrl)}"
+              alt="SMARTCITYCORE"
+            >
+          </div>
+
+          <div class="logo-slot">
+            <img
+              class="logo logo-unesum"
+              src="${escapeHtml(unesumUrl)}"
+              alt="Universidad Estatal del Sur de Manabí"
+            >
+          </div>
+
+          <div class="logo-slot">
+            <img
+              class="logo logo-tic"
+              src="${escapeHtml(ticUrl)}"
+              alt="Tecnologías de la Información"
+            >
+          </div>
+        </div>
       </header>
 
       <section class="content">
         <h1>CERTIFICADO</h1>
-        <p class="subtitle">DE APROBACIÓN</p>
 
-        <div class="ornament" aria-hidden="true"></div>
+        <p class="subtitle">
+          DE APROBACIÓN
+        </p>
+
+        <div
+          class="ornament"
+          aria-hidden="true"
+        ></div>
 
         <p class="grant">
           Se otorga el presente certificado a
         </p>
 
-        <h2 class="name">${escapeHtml(name)}</h2>
+        <h2 class="name">
+          ${escapeHtml(name)}
+        </h2>
 
         <p class="description">
-          Por haber completado y aprobado satisfactoriamente el curso
+          Por haber completado y aprobado
+          satisfactoriamente el curso
         </p>
 
-        <h3 class="course">${escapeHtml(courseName)}</h3>
+    <h3 class="course">
+  ${escapeHtml(courseName)}
+</h3>
+
+<p class="academic-hours">
+  Válido por <strong>60 horas académicas</strong>
+</p>
 
         <p class="project">
           desarrollado en el marco del proyecto
@@ -388,19 +532,33 @@ export const buildCertificateExample = (
 
         <div class="grade">
           Calificación general:
-          <strong>${escapeHtml(formattedScore)}/10</strong>
+
+          <strong>
+            ${escapeHtml(formattedScore)}/10
+          </strong>
         </div>
 
         <p class="date">
-          Fecha de emisión: ${escapeHtml(formattedDate)}
+          Fecha de emisión:
+          ${escapeHtml(formattedDate)}
         </p>
       </section>
 
       <footer class="footer">
-        <div class="signature-space" aria-hidden="true"></div>
-        <div class="signature-line" aria-hidden="true"></div>
+        <div
+          class="signature-space"
+          aria-hidden="true"
+        ></div>
 
-        <strong>ING. CHRISTIAN RUPERTO CAICEDO PLÚA, PhD</strong>
+        <div
+          class="signature-line"
+          aria-hidden="true"
+        ></div>
+
+        <strong>
+          ING. CHRISTIAN RUPERTO CAICEDO PLÚA, PhD
+        </strong>
+
         <span class="position">
           Director del proyecto de vinculación
         </span>
@@ -434,7 +592,8 @@ export const openCertificateExample = (
   });
 
   const preview =
-    targetWindow || window.open('', '_blank');
+    targetWindow ||
+    window.open('', '_blank');
 
   if (!preview || preview.closed) {
     throw new Error(
@@ -443,6 +602,7 @@ export const openCertificateExample = (
   }
 
   preview.opener = null;
+
   preview.document.open();
   preview.document.write(html);
   preview.document.close();
@@ -454,15 +614,20 @@ export const openCertificateExample = (
           new Promise((resolve) => {
             if (img.complete) {
               resolve();
-            } else {
-              img.addEventListener('load', resolve, {
-                once: true,
-              });
-
-              img.addEventListener('error', resolve, {
-                once: true,
-              });
+              return;
             }
+
+            img.addEventListener(
+              'load',
+              resolve,
+              { once: true }
+            );
+
+            img.addEventListener(
+              'error',
+              resolve,
+              { once: true }
+            );
           })
       )
     );
@@ -474,7 +639,9 @@ export const openCertificateExample = (
     if (!preview.closed) {
       preview.focus();
 
-      if (print) preview.print();
+      if (print) {
+        preview.print();
+      }
     }
   };
 

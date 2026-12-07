@@ -633,7 +633,98 @@ const AdminDashboard = () => {
       ['USER', 'DOCENTE'].includes(target.role)
     );
   };
+  const deleteAccount = async (target) => {
+    if (
+      mutationRef.current ||
+      !canManage(target)
+    ) {
+      return;
+    }
 
+    const confirmed = window.confirm(
+      `¿Eliminar definitivamente la cuenta de ${target.name}?\n\n` +
+      'Se eliminarán su progreso, notas, entregas, encuestas, ' +
+      'certificados y publicaciones del foro, incluyendo los ' +
+      'comentarios recibidos en ellas.\n\n' +
+      'Los videos complementarios se conservarán a tu cargo.\n\n' +
+      'Esta acción no se puede deshacer.'
+    );
+
+    if (!confirmed) return;
+
+    const confirmationEmail = window.prompt(
+      `Escribe el correo de la cuenta para confirmar:\n${target.email}`
+    );
+
+    if (confirmationEmail === null) return;
+
+    if (
+      confirmationEmail.trim().toLowerCase() !==
+      String(target.email).trim().toLowerCase()
+    ) {
+      setError(
+        'El correo no coincide. No se eliminó la cuenta.'
+      );
+      setMessage('');
+      return;
+    }
+
+    mutationRef.current = true;
+    setBusyId(getId(target));
+    setError('');
+    setMessage('');
+
+    try {
+      const response = await api.post(
+        `/users/${getId(target)}/delete`,
+        {
+          confirmationEmail:
+            confirmationEmail.trim(),
+        }
+      );
+
+      const deletedId = String(getId(target));
+
+      setUsers((current) =>
+        current.filter(
+          (item) =>
+            String(getId(item)) !== deletedId
+        )
+      );
+
+      setSelectedTeacher((current) =>
+        current &&
+        String(getId(current)) === deletedId
+          ? null
+          : current
+      );
+
+      if (
+        selectedUser &&
+        String(getId(selectedUser)) === deletedId
+      ) {
+        // Invalida las consultas de seguimiento pendientes.
+        requestRef.current += 1;
+        setSelectedUser(null);
+        setProgress(null);
+        setProgressError('');
+        setProgressLoading(false);
+      }
+
+      setMessage(
+        response.message ||
+          'Cuenta eliminada correctamente.'
+      );
+    } catch (requestError) {
+      setError(
+        requestError.message ||
+          'No se pudo eliminar la cuenta.'
+      );
+    } finally {
+      mutationRef.current = false;
+      setBusyId(null);
+    }
+  };
   const changeStatus = async (target) => {
     if (
       mutationRef.current ||
@@ -1409,7 +1500,21 @@ const AdminDashboard = () => {
                                     : 'Activar'}
                               </button>
                             )}
-
+{canManage(target) && (
+  <button
+    type="button"
+    className={styles.secondaryButton}
+    style={{
+      color: '#b42318',
+      backgroundColor: '#fff1f0',
+      borderColor: '#f4b4ae',
+    }}
+    disabled={busyId !== null}
+    onClick={() => deleteAccount(target)}
+  >
+    Eliminar cuenta
+  </button>
+)}
                             {isSuperAdmin &&
                               canManage(target) && (
                                 <select

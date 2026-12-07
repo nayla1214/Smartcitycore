@@ -228,7 +228,7 @@ const Register = () => {
             >
               <div className={styles.formGroup}>
                 <label htmlFor="name">
-                  Nombres completos
+                  Nombres y Apellidos completos
                 </label>
 
                 <div className={styles.inputContainer}>
