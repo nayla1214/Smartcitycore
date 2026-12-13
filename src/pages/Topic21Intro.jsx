@@ -1,3 +1,4 @@
+import TopicComplementaryVideos from '../components/TopicComplementaryVideos';
 import buttonStyles from '../components/LessonButtons.module.css';
 import RequiredReadings, { useRequiredReadings } from '../components/RequiredReadings';
 import PracticalEvaluationForm from '../components/PracticalEvaluationForm';
@@ -804,7 +805,9 @@ const Topic21Content = ({ moduleData }) => {
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="Fiy6pRrVWnA"
                   dbVideoId={video.id}
@@ -817,7 +820,13 @@ const Topic21Content = ({ moduleData }) => {
                   }}
                   onComplete={verifyVideoCompletion}
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button
@@ -2079,7 +2088,9 @@ const Topic22Content = ({ moduleData }) => {
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="BNz5AHsH1nA"
                   dbVideoId={video.id}
@@ -2092,7 +2103,13 @@ const Topic22Content = ({ moduleData }) => {
                   }}
                   onComplete={verifyVideoCompletion}
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button
@@ -3389,7 +3406,9 @@ const Topic23Content = ({ moduleData }) => {
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="mUOt_GcwS0E"
                   dbVideoId={video.id}
@@ -3408,7 +3427,13 @@ const Topic23Content = ({ moduleData }) => {
                     verifyVideoCompletion
                   }
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button

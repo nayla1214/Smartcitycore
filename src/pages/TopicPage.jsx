@@ -10,7 +10,6 @@ import {
 
 import { api } from '../services/api';
 
-import ComplementaryVideos from '../components/ComplementaryVideos';
 import TopicDetail from './TopicDetail';
 
 const TopicPage = () => {
@@ -45,6 +44,7 @@ const TopicPage = () => {
           topics,
         ] = await Promise.all([
           api.get(`/modules/${moduleId}`),
+
           api.get(
             `/modules/${moduleId}/topics`
           ),
@@ -110,7 +110,9 @@ const TopicPage = () => {
   if (state.error) {
     return (
       <div className="container mt-4">
-        <p role="alert">{state.error}</p>
+        <p role="alert">
+          {state.error}
+        </p>
 
         <button
           type="button"
@@ -177,12 +179,6 @@ const TopicPage = () => {
         </div>
       </section>
 
-      <ComplementaryVideos
-        key={`${moduleId}-${topicNumber}-complementary`}
-        moduleId={moduleId}
-        topicNumber={state.topic.topicNumber}
-      />
-
       {isMainCourse ? (
         <TopicDetail
           key={`${moduleId}-${topicNumber}`}
@@ -197,9 +193,7 @@ const TopicPage = () => {
             </p>
 
             <Link
-              to={
-                `/course/${state.module.courseId}`
-              }
+              to={`/course/${state.module.courseId}`}
               className="btn btn-primary mt-2"
             >
               Volver al curso

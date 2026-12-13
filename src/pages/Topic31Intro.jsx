@@ -1,3 +1,4 @@
+import TopicComplementaryVideos from '../components/TopicComplementaryVideos';
 import buttonStyles from '../components/LessonButtons.module.css';
 import RequiredReadings, { useRequiredReadings } from '../components/RequiredReadings';
 import { useEffect, useState } from 'react';
@@ -630,7 +631,9 @@ const Topic31Intro = ({ moduleData }) => {
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="NSfKRyRV1Hw"
                   dbVideoId={video.id}
@@ -649,7 +652,13 @@ const Topic31Intro = ({ moduleData }) => {
                     verifyVideoCompletion
                   }
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button
@@ -1448,7 +1457,9 @@ export const Topic32Content = ({ moduleData }) => {
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="8ZI89AMbYM4"
                   dbVideoId={video.id}
@@ -1467,7 +1478,13 @@ export const Topic32Content = ({ moduleData }) => {
                     verifyVideoCompletion
                   }
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button
@@ -2337,7 +2354,9 @@ const [evaluationPassed, setEvaluationPassed] =
                 </p>
               )}
 
-              <div className={styles.playerFrame}>
+              <>
+
+                <div className={styles.playerFrame}>
                 <VideoPlayer
                   ytVideoId="NVp5uPxsY1Y"
                   dbVideoId={video.id}
@@ -2356,7 +2375,13 @@ const [evaluationPassed, setEvaluationPassed] =
                     verifyVideoCompletion
                   }
                 />
-              </div>
+
+                </div>
+
+
+                <TopicComplementaryVideos />
+
+              </>
 
               {videoCompleted ? (
                 <div className={styles.lessonActionGroup}><button

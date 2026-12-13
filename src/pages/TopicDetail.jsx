@@ -1,3 +1,4 @@
+import TopicComplementaryVideos from '../components/TopicComplementaryVideos';
 import buttonStyles from '../components/LessonButtons.module.css';
 import RequiredReadings, { useRequiredReadings } from '../components/RequiredReadings';
 import { useEffect, useState } from 'react';
@@ -818,7 +819,9 @@ const Topic12Intro = ({ moduleData }) => {
 
               {topicVideo ? (
                 
-                <div className={styles.playerFrame}>
+                <>
+                
+                  <div className={styles.playerFrame}>
                   <VideoPlayer
                     ytVideoId="t7Yng5_mHzw"
                     dbVideoId={topicVideo.id}
@@ -830,7 +833,13 @@ const Topic12Intro = ({ moduleData }) => {
                     }}
                     onComplete={() => setVideoCompleted(true)}
                   />
-                </div>
+                
+                  </div>
+
+                
+                  <TopicComplementaryVideos />
+                
+                </>
               ) : (
                 <p className={styles.pendingNote}>
                   {loadingVideo
@@ -2215,7 +2224,8 @@ const Topic13Intro = ({ moduleData }) => {
                   )}
 
                   {topicVideo && (
-                    <div className={styles.playerFrame}>
+                    <>
+                      <div className={styles.playerFrame}>
                       <VideoPlayer
                         ytVideoId="1u7iqnn2Saw"
                         dbVideoId={topicVideo.id}
@@ -2227,7 +2237,10 @@ const Topic13Intro = ({ moduleData }) => {
                         }}
                         onComplete={() => setVideoCompleted(true)}
                       />
-                    </div>
+                      </div>
+
+                      <TopicComplementaryVideos />
+                    </>
                   )}
 
                   {topicVideo &&
@@ -3468,7 +3481,8 @@ const Topic14Intro = ({ moduleData }) => {
                   )}
 
                   {topicVideo && (
-                    <div className={styles.playerFrame}>
+                    <>
+                      <div className={styles.playerFrame}>
                       <VideoPlayer
                         ytVideoId="9oOPvXQliTo"
                         dbVideoId={topicVideo.id}
@@ -3481,7 +3495,10 @@ const Topic14Intro = ({ moduleData }) => {
                         }}
                         onComplete={verifyVideoCompletion}
                       />
-                    </div>
+                      </div>
+
+                      <TopicComplementaryVideos />
+                    </>
                   )}
 
                   {topicVideo &&
@@ -4504,7 +4521,8 @@ const TopicDetail = () => {
                 </div>
 
                 {video ? (
-                  <div className={styles.playerFrame}>
+                  <>
+                    <div className={styles.playerFrame}>
                     <VideoPlayer
                       ytVideoId={video.url}
                       dbVideoId={video.id}
@@ -4516,7 +4534,10 @@ const TopicDetail = () => {
                       }}
                       onComplete={() => setVideoCompleted(true)}
                     />
-                  </div>
+                    </div>
+
+                    <TopicComplementaryVideos />
+                  </>
                 ) : (
                   <p>El video aún no está disponible.</p>
                 )}
