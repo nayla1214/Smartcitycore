@@ -1,4 +1,10 @@
-import { useState, useContext, useRef } from 'react';
+import {
+  useState,
+  useContext,
+  useRef,
+  useEffect,
+} from 'react';
+
 import { Link, useNavigate } from 'react-router-dom';
 
 import {
@@ -9,16 +15,21 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
+  FiShield,
 } from 'react-icons/fi';
 
 import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
-
+import GoogleAuthButton from '../components/GoogleAuthButton';
 import logoSmartCity from '../assets/logo-smartcity-transparente.png';
+
 import styles from './Register.module.css';
+import verification from './RegisterVerification.module.css';
+
+const STORAGE_KEY = 'smartcity_pending_registration';
 
 const NAME_PATTERN =
-  /^[\p{L}\p{M}]+(?:[ '’\-][\p{L}\p{M}]+)*$/u;
+  /^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$/u;
 
 const EMAIL_PATTERN =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
@@ -39,27 +50,122 @@ const isValidEmail = (email) => {
   );
 };
 
+const readPendingRegistration = () => {
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(STORAGE_KEY) || 'null'
+    );
+
+    if (
+      saved &&
+      typeof saved.registrationId === 'string' &&
+      typeof saved.email === 'string' &&
+      Number.isFinite(saved.startedAt) &&
+      Number.isFinite(saved.resendAt) &&
+      Date.now() - saved.startedAt < 60 * 60 * 1000
+    ) {
+      return saved;
+    }
+
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // El registro puede continuar aunque el navegador
+    // no permita utilizar sessionStorage.
+  }
+
+  return null;
+};
+
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [nameError, setNameError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState('');
 
-  const submittingRef = useRef(false);
+  const [pending, setPending] = useState(
+    readPendingRegistration
+  );
+
+  const [code, setCode] = useState('');
+  const [action, setAction] = useState('');
+  const [now, setNow] = useState(Date.now());
+
+  const busyRef = useRef(false);
   const nameRef = useRef(null);
   const emailRef = useRef(null);
+  const codeRef = useRef(null);
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const handleNameChange = (e) => {
-    const value = e.target.value;
+  const busy = action !== '';
 
-    // También bloquea números al pegar texto.
-    if (/[^\p{L}\p{M} '’\-]/u.test(value)) {
+  const resendSeconds = pending
+    ? Math.max(
+        0,
+        Math.ceil((pending.resendAt - now) / 1000)
+      )
+    : 0;
+
+  useEffect(() => {
+    if (!pending) return undefined;
+
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [pending]);
+
+  useEffect(() => {
+    if (pending) {
+      codeRef.current?.focus();
+    }
+  }, [pending?.registrationId]);
+
+  const savePending = (value) => {
+    setPending(value);
+    setNow(Date.now());
+
+    try {
+      if (value) {
+        // No guarda la contraseña ni el código.
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(value)
+        );
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // La verificación sigue funcionando sin persistencia.
+    }
+  };
+
+  const startAction = (value) => {
+    if (busyRef.current) return false;
+
+    busyRef.current = true;
+    setAction(value);
+    setError('');
+    setNotice('');
+
+    return true;
+  };
+
+  const finishAction = () => {
+    busyRef.current = false;
+    setAction('');
+  };
+
+  const handleNameChange = (event) => {
+    const value = event.target.value;
+
+    if (/[^\p{L}\p{M} '’-]/u.test(value)) {
       setNameError(
         'Usa solamente letras, espacios, apóstrofos o guiones.'
       );
@@ -70,12 +176,13 @@ const Register = () => {
     setNameError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleRegister = async (event) => {
+    event.preventDefault();
 
-    if (submittingRef.current) return;
+    if (busyRef.current) return;
 
     setError('');
+    setNotice('');
 
     const cleanName = name
       .normalize('NFC')
@@ -90,7 +197,7 @@ const Register = () => {
       !NAME_PATTERN.test(cleanName)
     ) {
       setNameError(
-        'Ingresa un nombre válido, sin números y de al menos 2 caracteres.'
+        'Ingresa un nombre válido de entre 2 y 120 caracteres.'
       );
       nameRef.current?.focus();
       return;
@@ -112,14 +219,11 @@ const Register = () => {
     }
 
     if (new TextEncoder().encode(password).length > 72) {
-      setError(
-        'La contraseña es demasiado larga. Usa una más corta.'
-      );
+      setError('La contraseña es demasiado larga.');
       return;
     }
 
-    submittingRef.current = true;
-    setSubmitting(true);
+    if (!startAction('register')) return;
 
     try {
       const data = await api.post('/auth/register', {
@@ -128,16 +232,124 @@ const Register = () => {
         password,
       });
 
-      login(data);
-      navigate('/dashboard');
+      if (
+        data.requiresVerification !== true ||
+        !data.registrationId
+      ) {
+        throw new Error(
+          'El servidor no devolvió el registro de verificación.'
+        );
+      }
+
+      const timestamp = Date.now();
+
+      savePending({
+        registrationId: data.registrationId,
+        email: data.email || cleanEmail,
+        startedAt: timestamp,
+        resendAt: timestamp + 60 * 1000,
+      });
+
+      setPassword('');
+      setShowPassword(false);
+      setCode('');
+      setNotice('Código enviado. Revisa también el correo no deseado.');
     } catch (err) {
       setError(
-        err.message || 'Error al crear la cuenta.'
+        err.message || 'No se pudo enviar el código.'
       );
     } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
+      finishAction();
     }
+  };
+
+  const handleVerify = async (event) => {
+    event.preventDefault();
+
+    if (busyRef.current || !pending) return;
+
+    if (!/^\d{6}$/.test(code)) {
+      setError('Ingresa el código de seis dígitos.');
+      codeRef.current?.focus();
+      return;
+    }
+
+    if (!startAction('verify')) return;
+
+    try {
+      const data = await api.post('/auth/verify-email', {
+        registrationId: pending.registrationId,
+        code,
+      });
+
+      if (!data.token) {
+        throw new Error(
+          'No se pudo iniciar la sesión. Intenta nuevamente.'
+        );
+      }
+
+      login(data);
+      savePending(null);
+
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(
+        err.message || 'No se pudo verificar el código.'
+      );
+
+      codeRef.current?.focus();
+    } finally {
+      finishAction();
+    }
+  };
+
+  const handleResend = async () => {
+    if (
+      !pending ||
+      busyRef.current ||
+      Math.max(0, pending.resendAt - Date.now()) > 0
+    ) {
+      return;
+    }
+
+    if (!startAction('resend')) return;
+
+    // Evita repetir inmediatamente una solicitud cuyo
+    // envío pudo procesarse aunque se interrumpa la conexión.
+    savePending({
+      ...pending,
+      resendAt: Date.now() + 60 * 1000,
+    });
+
+    try {
+      await api.post('/auth/resend-code', {
+        registrationId: pending.registrationId,
+      });
+
+      setCode('');
+      setNotice(
+        'Enviamos un nuevo código. Utiliza el más reciente.'
+      );
+
+      codeRef.current?.focus();
+    } catch (err) {
+      setError(
+        err.message || 'No se pudo reenviar el código.'
+      );
+    } finally {
+      finishAction();
+    }
+  };
+
+  const handleChangeData = () => {
+    if (busyRef.current) return;
+
+    setEmail(pending?.email || email);
+    savePending(null);
+    setCode('');
+    setPassword('');
+    setError('');
+    setNotice('');
   };
 
   return (
@@ -202,173 +414,283 @@ const Register = () => {
           >
             <header className={styles.formHeader}>
               <span className={styles.formBadge}>
-                EMPIEZA HOY
+                {pending ? 'UN PASO MÁS' : 'EMPIEZA HOY'}
               </span>
 
               <h2 id="create-account-title">
-                Crea tu cuenta
+                {pending ? 'Confirma tu correo' : 'Crea tu cuenta'}
               </h2>
 
-              <p>Completa tus datos para comenzar.</p>
+              <p>
+                {pending
+                  ? 'Ingresa el código que te enviamos.'
+                  : 'Completa tus datos para comenzar.'}
+              </p>
             </header>
 
             {error && (
-              <div
-                id="register-error"
-                className={styles.alert}
-                role="alert"
-              >
+              <div className={styles.alert} role="alert">
                 {error}
               </div>
             )}
 
-            <form
-              onSubmit={handleSubmit}
-              aria-busy={submitting}
-            >
-              <div className={styles.formGroup}>
-                <label htmlFor="name">
-                  Nombres y Apellidos completos
-                </label>
+            {notice && (
+              <div
+                className={verification.notice}
+                role="status"
+              >
+                {notice}
+              </div>
+            )}
 
-                <div className={styles.inputContainer}>
-                  <FiUser aria-hidden="true" />
+            {pending ? (
+              <form
+                onSubmit={handleVerify}
+                aria-busy={busy}
+              >
+                <div className={verification.emailCard}>
+                  <span className={verification.emailIcon}>
+                    <FiMail aria-hidden="true" />
+                  </span>
+
+                  <div>
+                    <span className={verification.emailLabel}>
+                      Enviado a
+                    </span>
+
+                    <strong>{pending.email}</strong>
+                  </div>
+                </div>
+
+                <div className={verification.codeGroup}>
+                  <label htmlFor="verification-code">
+                    Código de verificación
+                  </label>
 
                   <input
-                    ref={nameRef}
-                    id="name"
-                    name="name"
+                    ref={codeRef}
+                    id="verification-code"
+                    name="verification-code"
                     type="text"
-                    placeholder="Escribe tus nombres completos"
-                    value={name}
-                    onChange={handleNameChange}
-                    autoComplete="name"
-                    maxLength={120}
-                    aria-invalid={Boolean(nameError)}
-                    aria-describedby="name-help"
-                    disabled={submitting}
-                    required
-                  />
-                </div>
-
-                <p
-                  id="name-help"
-                  className={styles.fieldHelp}
-                  aria-live="polite"
-                >
-                  {nameError ||
-                    'Solo letras, espacios, apóstrofos o guiones.'}
-                </p>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor="email">
-                  Correo electrónico
-                </label>
-
-                <div className={styles.inputContainer}>
-                  <FiMail aria-hidden="true" />
-
-                  <input
-                    ref={emailRef}
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="nombre@correo.com"
-                    value={email}
-                    onChange={(e) =>
-                      setEmail(e.target.value)
-                    }
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    maxLength={254}
-                    disabled={submitting}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor="password">
-                  Contraseña
-                </label>
-
-                <div className={styles.inputContainer}>
-                  <FiLock aria-hidden="true" />
-
-                  <input
-                    id="password"
-                    name="password"
-                    type={
-                      showPassword ? 'text' : 'password'
-                    }
-                    placeholder="Crea tu contraseña"
-                    value={password}
-                    onChange={(e) =>
-                      setPassword(e.target.value)
-                    }
-                    autoComplete="new-password"
-                    aria-describedby="password-help"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(event) => {
+                      setCode(
+                        event.target.value
+                          .replace(/\D/g, '')
+                          .slice(0, 6)
+                      );
+                    }}
+                    placeholder="000000"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
                     minLength={6}
-                    disabled={submitting}
+                    aria-describedby="verification-help"
+                    disabled={busy}
                     required
                   />
+
+                  <p id="verification-help">
+                    El código vence en 10 minutos.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className={styles.submitButton}
+                  disabled={busy || code.length !== 6}
+                >
+                  {action === 'verify' ? (
+                    <>
+                      <span
+                        className={styles.spinner}
+                        aria-hidden="true"
+                      />
+                      Verificando...
+                    </>
+                  ) : (
+                    <>
+                      Verificar y entrar
+                      <FiArrowRight aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+
+                <div className={verification.actions}>
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={busy || resendSeconds > 0}
+                  >
+                    {action === 'resend'
+                      ? 'Enviando...'
+                      : resendSeconds > 0
+                        ? `Reenviar en ${resendSeconds} s`
+                        : 'Reenviar código'}
+                  </button>
 
                   <button
                     type="button"
-                    className={styles.passwordToggle}
-                    onClick={() =>
-                      setShowPassword(
-                        (current) => !current
-                      )
-                    }
-                    aria-label={
-                      showPassword
-                        ? 'Ocultar contraseña'
-                        : 'Mostrar contraseña'
-                    }
-                    aria-controls="password"
-                    disabled={submitting}
+                    onClick={handleChangeData}
+                    disabled={busy}
                   >
-                    {showPassword ? (
-                      <FiEyeOff aria-hidden="true" />
-                    ) : (
-                      <FiEye aria-hidden="true" />
-                    )}
+                    Cambiar datos
                   </button>
                 </div>
 
-                <p
-                  id="password-help"
-                  className={styles.fieldHelp}
-                >
-                  Utiliza al menos 6 caracteres.
+                <p className={verification.securityNote}>
+                  <FiShield aria-hidden="true" />
+                  No compartas tu código.
                 </p>
-              </div>
-
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={submitting}
+              </form>
+            ) : (
+              <form
+                onSubmit={handleRegister}
+                aria-busy={busy}
               >
-                {submitting ? (
-                  <>
-                    <span
-                      className={styles.spinner}
-                      aria-hidden="true"
-                    />
-                    Creando cuenta...
-                  </>
-                ) : (
-                  <>
-                    Crear cuenta
-                    <FiArrowRight aria-hidden="true" />
-                  </>
-                )}
-              </button>
-            </form>
+                <div className={styles.formGroup}>
+                  <label htmlFor="name">
+                    Nombres y Apellidos completos
+                  </label>
 
+                  <div className={styles.inputContainer}>
+                    <FiUser aria-hidden="true" />
+
+                    <input
+                      ref={nameRef}
+                      id="name"
+                      name="name"
+                      type="text"
+                      placeholder="Escribe tus nombres completos"
+                      value={name}
+                      onChange={handleNameChange}
+                      autoComplete="name"
+                      maxLength={120}
+                      aria-invalid={Boolean(nameError)}
+                      aria-describedby="name-help"
+                      disabled={busy}
+                      required
+                    />
+                  </div>
+
+                  <p
+                    id="name-help"
+                    className={styles.fieldHelp}
+                    aria-live="polite"
+                  >
+                    {nameError ||
+                      'Solo letras, espacios, apóstrofos o guiones.'}
+                  </p>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="email">
+                    Correo electrónico
+                  </label>
+
+                  <div className={styles.inputContainer}>
+                    <FiMail aria-hidden="true" />
+
+                    <input
+                      ref={emailRef}
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="nombre@correo.com"
+                      value={email}
+                      onChange={(event) =>
+                        setEmail(event.target.value)
+                      }
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={254}
+                      disabled={busy}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="password">
+                    Contraseña
+                  </label>
+
+                  <div className={styles.inputContainer}>
+                    <FiLock aria-hidden="true" />
+
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Crea tu contraseña"
+                      value={password}
+                      onChange={(event) =>
+                        setPassword(event.target.value)
+                      }
+                      autoComplete="new-password"
+                      aria-describedby="password-help"
+                      minLength={6}
+                      disabled={busy}
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className={styles.passwordToggle}
+                      onClick={() =>
+                        setShowPassword((current) => !current)
+                      }
+                      aria-label={
+                        showPassword
+                          ? 'Ocultar contraseña'
+                          : 'Mostrar contraseña'
+                      }
+                      aria-controls="password"
+                      disabled={busy}
+                    >
+                      {showPassword ? (
+                        <FiEyeOff aria-hidden="true" />
+                      ) : (
+                        <FiEye aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+
+                  <p
+                    id="password-help"
+                    className={styles.fieldHelp}
+                  >
+                    Utiliza al menos 6 caracteres.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className={styles.submitButton}
+                  disabled={busy}
+                >
+                  {action === 'register' ? (
+                    <>
+                      <span
+                        className={styles.spinner}
+                        aria-hidden="true"
+                      />
+                      Enviando código...
+                    </>
+                  ) : (
+                    <>
+                      Crear cuenta
+                      <FiArrowRight aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+{!pending && (
+  <GoogleAuthButton disabled={busy} />
+)}
             <div className={styles.loginSection}>
               <p>¿Ya tienes una cuenta?</p>
 

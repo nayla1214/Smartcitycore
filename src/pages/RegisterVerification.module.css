@@ -1,0 +1,157 @@
+.notice {
+  margin-bottom: 20px;
+  padding: 12px 15px;
+  border: 1px solid #cde8dd;
+  border-radius: 12px;
+  background: #eff9f3;
+  color: #276048;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.emailCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 26px;
+  padding: 16px;
+  border: 1px solid #dce9eb;
+  border-radius: 14px;
+  background: #f7fafb;
+}
+
+.emailIcon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e3f3ec;
+  color: #087f73;
+  font-size: 20px;
+}
+
+.emailCard > div {
+  min-width: 0;
+}
+
+.emailLabel {
+  display: block;
+  margin-bottom: 5px;
+  color: #75878d;
+  font-size: 12px;
+}
+
+.emailCard strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #163d4b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.codeGroup {
+  margin-bottom: 24px;
+}
+
+.codeGroup label {
+  display: block;
+  margin-bottom: 10px;
+  color: #234955;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.codeGroup input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 15px 12px;
+  border: 1px solid #ccdfe2;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #123f4e;
+  font-family: inherit;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.codeGroup input::placeholder {
+  color: #bdcbd0;
+}
+
+.codeGroup input:focus {
+  border-color: #087f73;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(8 127 115 / 10%);
+}
+
+.codeGroup input:disabled {
+  background: #f4f7f8;
+  opacity: 0.75;
+}
+
+.codeGroup p {
+  margin: 10px 0 0;
+  color: #74868e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-top: 18px;
+}
+
+.actions button {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #087f73;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.actions button:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 3px;
+}
+
+.actions button:disabled {
+  color: #83949a;
+  cursor: not-allowed;
+}
+
+.securityNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 22px 0 0;
+  color: #7b8e94;
+  font-size: 12px;
+}
+
+.securityNote svg {
+  flex-shrink: 0;
+  font-size: 15px;
+}

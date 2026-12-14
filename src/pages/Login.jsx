@@ -9,7 +9,7 @@ import {
   Link,
   useNavigate,
 } from 'react-router-dom';
-
+import GoogleAuthButton from '../components/GoogleAuthButton';
 import {
   FiMail,
   FiLock,
@@ -339,7 +339,7 @@ const Login = () => {
                   )}
                 </button>
               </form>
-
+<GoogleAuthButton />
               <div className={styles.loginOptions}>
                 <p>
                   ¿Todavía no tienes una cuenta?

@@ -1,0 +1,139 @@
+.container {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  color: #7b8d94;
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e1e9ec;
+}
+
+.divider span {
+  flex-shrink: 0;
+}
+
+.googleButton {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.error {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid #f0cccc;
+  border-radius: 12px;
+  background: #fff4f4;
+  color: #9a3434;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 12px 0;
+  color: #42646d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.linkForm {
+  padding: 20px;
+  border: 1px solid #dbe8e8;
+  border-radius: 16px;
+  background: #f7fbfa;
+}
+
+.linkForm h3 {
+  margin: 0 0 10px;
+  color: #173e4c;
+  font-size: 18px;
+}
+
+.linkForm p {
+  margin: 0 0 18px;
+  color: #647d85;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.linkForm label {
+  display: block;
+  margin-bottom: 8px;
+  color: #254b57;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.linkForm input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid #d1dfe2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #173e4c;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.linkForm input:focus {
+  border-color: #087f73;
+  outline: 2px solid rgb(8 127 115 / 15%);
+  outline-offset: 2px;
+}
+
+.confirmButton,
+.cancelButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmButton {
+  border: 1px solid #087f73;
+  background: #087f73;
+  color: #ffffff;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: #06695f;
+}
+
+.cancelButton {
+  border: 1px solid #d7e2e5;
+  background: #ffffff;
+  color: #496773;
+}
+
+.confirmButton:disabled,
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.confirmButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 3px;
+}
