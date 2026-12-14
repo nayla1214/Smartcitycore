@@ -546,7 +546,7 @@ const TeachingContent = ({ courseId, onBack }) => {
         <section className={styles.empty}>
           <h2>El curso todavía no tiene módulos</h2>
           <p>
-            El administrador tutor debe registrar
+            El administrador debe registrar
             la estructura del curso.
           </p>
         </section>
@@ -686,7 +686,7 @@ const TeacherDashboard = () => {
                 <h2>Aún no tienes cursos asignados</h2>
 
                 <p>
-                  El administrador tutor debe asignarte
+                  El administrador debe asignarte
                   un curso para que aparezca aquí.
                 </p>
               </section>

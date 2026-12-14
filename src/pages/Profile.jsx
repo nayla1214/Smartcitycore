@@ -20,7 +20,8 @@ import {
 
 import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
-import { openCertificateExample } from '../services/certificateExample';
+
+import MySignedCertificate from '../components/MySignedCertificate';
 
 import styles from './Profile.module.css';
 
@@ -96,17 +97,23 @@ const calculateGeneralGrade = (progress) => {
 
   const modules = definitions.map((definition) => {
     const module = (course.modules || []).find(
-      (item) => Number(item.order) === definition.order
+      (item) =>
+        Number(item.order) === definition.order
     );
 
     let points = 0;
 
     for (const topicNumber of definition.topics) {
-      const evaluation = (module?.evaluations || []).find(
-        (item) => String(item.topic) === topicNumber
+      const evaluation = (
+        module?.evaluations || []
+      ).find(
+        (item) =>
+          String(item.topic) === topicNumber
       );
 
-      const score = validScore(evaluation?.bestScore);
+      const score = validScore(
+        evaluation?.bestScore
+      );
 
       if (score !== null) {
         points += (score / 100) * 0.6;
@@ -124,7 +131,8 @@ const calculateGeneralGrade = (progress) => {
 
     if (integrativeScore !== null) {
       points +=
-        (integrativeScore / 100) * definition.weight;
+        (integrativeScore / 100) *
+        definition.weight;
 
       graded += 1;
 
@@ -165,16 +173,13 @@ const formatGrade = (value) =>
   });
 
 const Profile = () => {
-  const { user, updateUser } = useContext(AuthContext);
+  const { user, updateUser } =
+    useContext(AuthContext);
 
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-
-  // Este estado debe estar dentro del componente.
-  const [issuingCertificate, setIssuingCertificate] =
-    useState(false);
 
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -182,25 +187,32 @@ const Profile = () => {
   });
 
   const accountKey = String(
-    user?.id || user?._id || user?.email || ''
+    user?.id ||
+    user?._id ||
+    user?.email ||
+    ''
   );
 
-  const [certificateStatus, setCertificateStatus] =
-    useState({
-      accountKey: '',
-      loading: true,
-      available: false,
-      progress: null,
-      error: '',
-    });
+  const [
+    certificateStatus,
+    setCertificateStatus,
+  ] = useState({
+    accountKey: '',
+    loading: true,
+    available: false,
+    progress: null,
+    error: '',
+  });
 
-  const [certificateRetry, setCertificateRetry] =
-    useState(0);
+  const [
+    certificateRetry,
+    setCertificateRetry,
+  ] = useState(0);
 
   useEffect(() => {
     let active = true;
 
-    const checkCertificate = async () => {
+    const checkProgress = async () => {
       setCertificateStatus({
         accountKey,
         loading: true,
@@ -222,7 +234,9 @@ const Profile = () => {
       }
 
       try {
-        const data = await api.get('/users/me/progress');
+        const data = await api.get(
+          '/users/me/progress'
+        );
 
         if (!active) return;
 
@@ -237,7 +251,7 @@ const Profile = () => {
         if (!active) return;
 
         console.error(
-          'Error al comprobar el avance del certificado:',
+          'Error consultando el avance académico:',
           requestError
         );
 
@@ -253,7 +267,7 @@ const Profile = () => {
       }
     };
 
-    checkCertificate();
+    checkProgress();
 
     return () => {
       active = false;
@@ -281,7 +295,10 @@ const Profile = () => {
     [progressData]
   );
 
-  const certificateAvailable =
+  // Solo representa los requisitos académicos.
+  // La disponibilidad del PDF firmado la consulta
+  // el componente MySignedCertificate.
+  const academicRequirementsComplete =
     certificateStatus.accountKey === accountKey &&
     !checkingCertificate &&
     !progressError &&
@@ -291,16 +308,22 @@ const Profile = () => {
 
   const statistics = {
     coursesStarted:
-      Number(progressData?.summary?.coursesStarted) || 0,
+      Number(
+        progressData?.summary?.coursesStarted
+      ) || 0,
 
     videosCompleted:
-      Number(progressData?.summary?.videosCompleted) || 0,
+      Number(
+        progressData?.summary?.videosCompleted
+      ) || 0,
 
     coursesCompleted: (
       progressData?.courses || []
     ).filter((course) =>
       Number(course.id) === 1
-        ? hasCompletedCourse({ courses: [course] })
+        ? hasCompletedCourse({
+            courses: [course],
+          })
         : course.isCompleted === true &&
           Number(course.progress) === 100
     ).length,
@@ -323,7 +346,8 @@ const Profile = () => {
       title: 'Aprendiz constante',
       description: 'Completa cinco videos',
       unlocked: statistics.videosCompleted >= 5,
-      pendingText: `${statistics.videosCompleted} de 5 videos`,
+      pendingText:
+        `${statistics.videosCompleted} de 5 videos`,
       Icon: FiPlayCircle,
       color: '#7854c5',
       background: '#f2edff',
@@ -344,31 +368,30 @@ const Profile = () => {
 
   const initial = useMemo(
     () =>
-      user?.name?.trim().charAt(0).toUpperCase() || 'U',
+      user?.name
+        ?.trim()
+        .charAt(0)
+        .toUpperCase() || 'U',
     [user?.name]
   );
 
   const registrationDate = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString(
-        'es-EC',
-        {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }
-      )
+    ? new Date(
+        user.createdAt
+      ).toLocaleDateString('es-EC', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
     : 'No disponible';
 
   const roleLabel =
     {
       USER: 'Participante',
-      ADMIN: 'Administrador',
+      ADMIN: 'Director del proyecto',
       SUPERADMIN: 'Superadministrador',
+      DOCENTE: 'Docente',
     }[user?.role] || 'Usuario';
-
-  const courseName =
-    generalGrade?.courseName ||
-    'Ciudades Inteligentes y Gobierno Digital';
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -394,6 +417,7 @@ const Profile = () => {
       setError(
         'Completa tu nombre y correo electrónico.'
       );
+
       return;
     }
 
@@ -406,13 +430,14 @@ const Profile = () => {
       });
 
       setEditing(false);
+
       setMessage(
         'Tu información se actualizó correctamente.'
       );
     } catch (requestError) {
       setError(
         requestError.message ||
-          'No se pudo actualizar el perfil.'
+        'No se pudo actualizar el perfil.'
       );
     } finally {
       setSaving(false);
@@ -429,75 +454,11 @@ const Profile = () => {
     setError('');
   };
 
-  const handleCertificate = async (print) => {
-    if (!certificateAvailable || issuingCertificate) {
-      return;
-    }
-
-    setError('');
-
-    // Abrir durante el clic evita el bloqueo de ventanas
-    // emergentes después de esperar la respuesta de la API.
-    const preview = window.open('', '_blank');
-
-    if (!preview) {
-      setError(
-        'Permite las ventanas emergentes para abrir el certificado.'
-      );
-      return;
-    }
-
-    preview.opener = null;
-    preview.document.title = 'Preparando certificado';
-    preview.document.body.textContent =
-      'Comprobando requisitos y preparando el certificado...';
-
-    setIssuingCertificate(true);
-
-    try {
-      const certificate = await api.post(
-        '/certificates/course/1/issue',
-        {}
-      );
-
-      if (preview.closed) return;
-
-      openCertificateExample(
-        certificate.participantName,
-        {
-          print,
-          courseName: certificate.courseName,
-          finalScore: certificate.finalScore,
-          issueDate: certificate.issue_date,
-          uniqueCode: certificate.unique_code,
-          targetWindow: preview,
-        }
-      );
-    } catch (certificateError) {
-      if (!preview.closed) {
-        preview.close();
-      }
-
-      console.error(
-        'Error al emitir el certificado:',
-        certificateError
-      );
-
-      setError(
-        certificateError.message ||
-          'No se pudo emitir el certificado.'
-      );
-    } finally {
-      setIssuingCertificate(false);
-    }
-  };
-
   const retryProgress = () => {
-    setCertificateRetry((current) => current + 1);
+    setCertificateRetry(
+      (current) => current + 1
+    );
   };
-
-  const lockedMessage =
-    'Completa los videos, las lecturas, las 10 evaluaciones de temas y las tres evaluaciones integradoras. Necesitas al menos 7/10 en cada evaluación para habilitar el certificado.';
 
   return (
     <main className={styles.profilePage}>
@@ -515,11 +476,13 @@ const Profile = () => {
               Mi cuenta
             </span>
 
-            <h1>{user?.name || 'Usuario'}</h1>
+            <h1>
+              {user?.name || 'Usuario'}
+            </h1>
 
             <p>
-              Consulta tu información personal y el progreso
-              alcanzado en la plataforma.
+              Consulta tu información personal y el
+              progreso alcanzado en la plataforma.
             </p>
           </div>
         </div>
@@ -570,11 +533,15 @@ const Profile = () => {
           <article className={styles.card}>
             <header className={styles.cardHeader}>
               <div>
-                <span className={styles.cardEyebrow}>
+                <span
+                  className={styles.cardEyebrow}
+                >
                   Datos personales
                 </span>
 
-                <h2>Información del perfil</h2>
+                <h2>
+                  Información del perfil
+                </h2>
               </div>
 
               <FiUser
@@ -592,7 +559,11 @@ const Profile = () => {
                 <label>
                   Nombres completos
 
-                  <div className={styles.inputContainer}>
+                  <div
+                    className={
+                      styles.inputContainer
+                    }
+                  >
                     <FiUser aria-hidden="true" />
 
                     <input
@@ -611,7 +582,11 @@ const Profile = () => {
                 <label>
                   Correo electrónico
 
-                  <div className={styles.inputContainer}>
+                  <div
+                    className={
+                      styles.inputContainer
+                    }
+                  >
                     <FiMail aria-hidden="true" />
 
                     <input
@@ -627,13 +602,16 @@ const Profile = () => {
                   </div>
                 </label>
 
-                <div className={styles.formButtons}>
+                <div
+                  className={styles.formButtons}
+                >
                   <button
                     type="submit"
                     className={styles.saveButton}
                     disabled={saving}
                   >
                     <FiSave aria-hidden="true" />
+
                     {saving
                       ? 'Guardando...'
                       : 'Guardar cambios'}
@@ -641,7 +619,9 @@ const Profile = () => {
 
                   <button
                     type="button"
-                    className={styles.cancelButton}
+                    className={
+                      styles.cancelButton
+                    }
                     onClick={handleCancel}
                     disabled={saving}
                   >
@@ -651,42 +631,84 @@ const Profile = () => {
                 </div>
               </form>
             ) : (
-              <div className={styles.personalInformation}>
-                <div className={styles.informationRow}>
-                  <div className={styles.informationIcon}>
+              <div
+                className={
+                  styles.personalInformation
+                }
+              >
+                <div
+                  className={
+                    styles.informationRow
+                  }
+                >
+                  <div
+                    className={
+                      styles.informationIcon
+                    }
+                  >
                     <FiUser aria-hidden="true" />
                   </div>
 
                   <div>
-                    <span>Nombre completo</span>
+                    <span>
+                      Nombre completo
+                    </span>
+
                     <strong>
-                      {user?.name || 'No registrado'}
+                      {user?.name ||
+                        'No registrado'}
                     </strong>
                   </div>
                 </div>
 
-                <div className={styles.informationRow}>
-                  <div className={styles.informationIcon}>
+                <div
+                  className={
+                    styles.informationRow
+                  }
+                >
+                  <div
+                    className={
+                      styles.informationIcon
+                    }
+                  >
                     <FiMail aria-hidden="true" />
                   </div>
 
                   <div>
-                    <span>Correo electrónico</span>
+                    <span>
+                      Correo electrónico
+                    </span>
+
                     <strong>
-                      {user?.email || 'No registrado'}
+                      {user?.email ||
+                        'No registrado'}
                     </strong>
                   </div>
                 </div>
 
-                <div className={styles.accountDetails}>
+                <div
+                  className={
+                    styles.accountDetails
+                  }
+                >
                   <div>
-                    <span>Tipo de cuenta</span>
-                    <strong>{roleLabel}</strong>
+                    <span>
+                      Tipo de cuenta
+                    </span>
+
+                    <strong>
+                      {roleLabel}
+                    </strong>
                   </div>
 
                   <div>
-                    <span>Fecha de ingreso</span>
-                    <strong>{registrationDate}</strong>
+                    <span>
+                      Fecha de ingreso
+                    </span>
+
+                    <strong>
+                      {registrationDate}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -696,7 +718,9 @@ const Profile = () => {
           <article className={styles.card}>
             <header className={styles.cardHeader}>
               <div>
-                <span className={styles.cardEyebrow}>
+                <span
+                  className={styles.cardEyebrow}
+                >
                   Reconocimientos
                 </span>
 
@@ -715,185 +739,122 @@ const Profile = () => {
             >
               {checkingCertificate ? (
                 <p
-                  className={styles.achievementMessage}
+                  className={
+                    styles.achievementMessage
+                  }
                   role="status"
                 >
                   Consultando tus logros…
                 </p>
               ) : progressError ? (
-                <p
-                  className={styles.achievementMessage}
-                  role="alert"
+                <div
+                  className={
+                    styles.achievementMessage
+                  }
                 >
-                  No se pudieron consultar tus logros.
-                  Usa «Volver a comprobar» en la sección
-                  del certificado.
-                </p>
+                  <p role="alert">
+                    No se pudieron consultar tus
+                    logros.
+                  </p>
+
+                  <button
+                    type="button"
+                    className={
+                      styles.cancelButton
+                    }
+                    onClick={retryProgress}
+                  >
+                    Volver a comprobar
+                  </button>
+                </div>
               ) : (
-                achievements.map((achievement) => {
-                  const Icon = achievement.Icon;
+                achievements.map(
+                  (achievement) => {
+                    const Icon =
+                      achievement.Icon;
 
-                  return (
-                    <div
-                      key={achievement.id}
-                      className={`${styles.achievement} ${
-                        achievement.unlocked
-                          ? styles.unlocked
-                          : ''
-                      }`}
-                      style={{
-                        '--medal-color': achievement.color,
-                        '--medal-background':
-                          achievement.background,
-                        '--medal-border': achievement.border,
-                      }}
-                    >
-                      <div className={styles.medal}>
-                        <Icon aria-hidden="true" />
+                    return (
+                      <div
+                        key={achievement.id}
+                        className={`${styles.achievement} ${
+                          achievement.unlocked
+                            ? styles.unlocked
+                            : ''
+                        }`}
+                        style={{
+                          '--medal-color':
+                            achievement.color,
 
-                        <span
-                          className={styles.medalStatus}
-                          aria-hidden="true"
-                        >
-                          {achievement.unlocked ? (
-                            <FiCheckCircle />
-                          ) : (
-                            <FiLock />
-                          )}
-                        </span>
-                      </div>
+                          '--medal-background':
+                            achievement.background,
 
-                      <strong>{achievement.title}</strong>
-
-                      <span>
-                        {achievement.description}
-                      </span>
-
-                      <small
-                        className={styles.achievementState}
+                          '--medal-border':
+                            achievement.border,
+                        }}
                       >
-                        {achievement.unlocked
-                          ? 'Conseguido'
-                          : achievement.pendingText}
-                      </small>
-                    </div>
-                  );
-                })
+                        <div
+                          className={styles.medal}
+                        >
+                          <Icon
+                            aria-hidden="true"
+                          />
+
+                          <span
+                            className={
+                              styles.medalStatus
+                            }
+                            aria-hidden="true"
+                          >
+                            {achievement.unlocked
+                              ? (
+                                <FiCheckCircle />
+                              )
+                              : (
+                                <FiLock />
+                              )}
+                          </span>
+                        </div>
+
+                        <strong>
+                          {achievement.title}
+                        </strong>
+
+                        <span>
+                          {
+                            achievement.description
+                          }
+                        </span>
+
+                        <small
+                          className={
+                            styles.achievementState
+                          }
+                        >
+                          {achievement.unlocked
+                            ? 'Conseguido'
+                            : achievement.pendingText}
+                        </small>
+                      </div>
+                    );
+                  }
+                )
               )}
             </div>
           </article>
         </div>
 
         <div className={styles.rightColumn}>
-          <article className={styles.card}>
-            <header className={styles.cardHeader}>
-              <div>
-                <span className={styles.cardEyebrow}>
-                  Certificación
-                </span>
-
-                <h2>Mi certificado</h2>
-              </div>
-
-              <FiAward
-                className={styles.headerIcon}
-                aria-hidden="true"
-              />
-            </header>
-
-            <div className={styles.certificateInformation}>
-              <span className={styles.exampleBadge}>
-                {checkingCertificate
-                  ? 'Comprobando curso...'
-                  : progressError
-                    ? 'Consulta pendiente'
-                    : certificateAvailable
-                      ? 'Curso completado'
-                      : 'Certificado bloqueado'}
-              </span>
-
-              <h3>{courseName}</h3>
-
-              <p
-                id="certificate-status"
-                role="status"
-                aria-live="polite"
-              >
-                {checkingCertificate
-                  ? 'Estamos consultando tu avance.'
-                  : progressError
-                    ? 'No se pudo comprobar la disponibilidad del certificado.'
-                    : issuingCertificate
-                      ? 'Comprobando requisitos y preparando tu certificado...'
-                      : certificateAvailable
-                        ? 'Completaste los requisitos del curso. Al abrir el certificado se comprobará y registrará su emisión.'
-                        : lockedMessage}
-              </p>
-
-              <div className={styles.certificateActions}>
-                <button
-                  type="button"
-                  className={styles.saveButton}
-                  onClick={() => handleCertificate(false)}
-                  disabled={
-                    !certificateAvailable ||
-                    issuingCertificate
-                  }
-                  aria-describedby="certificate-status"
-                >
-                  {!certificateAvailable && (
-                    <FiLock aria-hidden="true" />
-                  )}
-
-                  Previsualizar
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.cancelButton}
-                  onClick={() => handleCertificate(true)}
-                  disabled={
-                    !certificateAvailable ||
-                    issuingCertificate
-                  }
-                  aria-describedby="certificate-status"
-                  title="Guardar como PDF desde la ventana de impresión"
-                >
-                  {!certificateAvailable && (
-                    <FiLock aria-hidden="true" />
-                  )}
-
-                  Descargar
-                </button>
-              </div>
-
-              {progressError && (
-                <div>
-                  <p role="alert">{progressError}</p>
-
-                  <button
-                    type="button"
-                    className={styles.cancelButton}
-                    onClick={retryProgress}
-                  >
-                    Volver a comprobar
-                  </button>
-                </div>
-              )}
-
-              <p className={styles.certificateNote}>
-                El certificado incluye tu nota general,
-                fecha de emisión y código único. Puedes
-                guardarlo como PDF desde la ventana de
-                impresión.
-              </p>
-            </div>
-          </article>
+          <MySignedCertificate
+            key={accountKey}
+            onRefresh={retryProgress}
+          />
 
           <article className={styles.card}>
             <header className={styles.cardHeader}>
               <div>
-                <span className={styles.cardEyebrow}>
+                <span
+                  className={styles.cardEyebrow}
+                >
                   Rendimiento académico
                 </span>
 
@@ -916,23 +877,40 @@ const Profile = () => {
             >
               {checkingCertificate ? (
                 <p role="status">
-                  Consultando tus calificaciones…
+                  Consultando tus
+                  calificaciones…
                 </p>
               ) : progressError ? (
-                <p role="alert">
-                  No se pudieron consultar tus
-                  calificaciones. Usa «Volver a comprobar»
-                  en el certificado.
-                </p>
+                <div>
+                  <p role="alert">
+                    No se pudieron consultar tus
+                    calificaciones.
+                  </p>
+
+                  <button
+                    type="button"
+                    className={
+                      styles.cancelButton
+                    }
+                    onClick={retryProgress}
+                  >
+                    Volver a comprobar
+                  </button>
+                </div>
               ) : !generalGrade ? (
                 <p>
-                  Tu calificación aparecerá cuando inicies
-                  el curso de Ciudades Inteligentes y
+                  Tu calificación aparecerá
+                  cuando inicies el curso de
+                  Ciudades Inteligentes y
                   Gobierno Digital.
                 </p>
               ) : (
                 <>
-                  <div className={styles.gradeResult}>
+                  <div
+                    className={
+                      styles.gradeResult
+                    }
+                  >
                     <span>
                       {generalGrade.complete
                         ? 'Calificación general del curso'
@@ -940,7 +918,10 @@ const Profile = () => {
                     </span>
 
                     <strong>
-                      {formatGrade(generalGrade.score)}
+                      {formatGrade(
+                        generalGrade.score
+                      )}
+
                       <small> / 10</small>
                     </strong>
 
@@ -950,35 +931,61 @@ const Profile = () => {
                     </p>
                   </div>
 
-                  <dl className={styles.gradeBreakdown}>
-                    {generalGrade.modules.map((module) => (
-                      <div key={module.order}>
-                        <dt>Módulo {module.order}</dt>
+                  <dl
+                    className={
+                      styles.gradeBreakdown
+                    }
+                  >
+                    {generalGrade.modules.map(
+                      (module) => (
+                        <div
+                          key={module.order}
+                        >
+                          <dt>
+                            Módulo{' '}
+                            {module.order}
+                          </dt>
 
-                        <dd>
-                          {formatGrade(module.points)}
+                          <dd>
+                            {formatGrade(
+                              module.points
+                            )}
 
-                          <span>
-                            {' / '}
-                            {formatGrade(module.maximum)}
-                          </span>
-                        </dd>
-                      </div>
-                    ))}
+                            <span>
+                              {' / '}
+
+                              {formatGrade(
+                                module.maximum
+                              )}
+                            </span>
+                          </dd>
+                        </div>
+                      )
+                    )}
                   </dl>
 
-                  <p className={styles.gradeExplanation}>
-                    Las evaluaciones de temas aportan
-                    6 puntos y las integradoras 4 puntos.
-                    Se utiliza tu mejor calificación en
-                    cada evaluación.
+                  <p
+                    className={
+                      styles.gradeExplanation
+                    }
+                  >
+                    Las evaluaciones de temas
+                    aportan 6 puntos y las
+                    integradoras 4 puntos. Se
+                    utiliza tu mejor
+                    calificación en cada
+                    evaluación.
                   </p>
 
-                  <p className={styles.gradeExplanation}>
+                  <p
+                    className={
+                      styles.gradeExplanation
+                    }
+                  >
                     {generalGrade.allPassed
-                      ? certificateAvailable
-                        ? 'Completaste las evaluaciones, los videos y las lecturas requeridas.'
-                        : 'Todas las evaluaciones están aprobadas. Para habilitar el certificado también debes completar los videos y las lecturas.'
+                      ? academicRequirementsComplete
+                        ? 'Completaste las evaluaciones, los videos y las lecturas requeridas. Consulta el estado de la firma en Mi certificado.'
+                        : 'Todas las evaluaciones están aprobadas. Para preparar el certificado también debes completar los videos y las lecturas.'
                       : `${generalGrade.passed} de 13 evaluaciones aprobadas. Necesitas al menos 7/10 en cada una.`}
                   </p>
                 </>

@@ -394,7 +394,7 @@ const AdminCourses = () => {
           <h1>Acceso restringido</h1>
 
           <p>
-            Esta sección corresponde al administrador tutor.
+            Esta sección corresponde al administrador.
           </p>
         </section>
       </div>

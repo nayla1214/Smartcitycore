@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-
+import AdminCertificateSigning from '../components/AdminCertificateSigning';
 import {
   Link,
   useLocation,
@@ -903,7 +903,11 @@ const AdminDashboard = () => {
             </div>
           </div>
         </header>
-
+{isCourseAdmin && !usersView && (
+  <AdminCertificateSigning
+    key={accountKey}
+  />
+)}
         {!usersView && (
           <section
             className={styles.statistics}
