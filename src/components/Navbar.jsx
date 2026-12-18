@@ -21,10 +21,10 @@ import {
   FiLogOut,
   FiMessageSquare,
   FiBarChart2,
+  FiCalendar,
 } from 'react-icons/fi';
 
 import { AuthContext } from '../context/AuthContext';
-
 import useNotificationCount from '../hooks/useNotificationCount';
 
 import styles from './Navbar.module.css';
@@ -57,9 +57,7 @@ const ParticipantNotifications = ({
           className={styles.notificationBadge}
           aria-hidden="true"
         >
-          {unreadCount > 99
-            ? '99+'
-            : unreadCount}
+          {unreadCount > 99 ? '99+' : unreadCount}
         </span>
       )}
     </NavLink>
@@ -67,11 +65,9 @@ const ParticipantNotifications = ({
 };
 
 const Navbar = () => {
-  const { user, logout } =
-    useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
 
-  const [menuOpen, setMenuOpen] =
-    useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -80,11 +76,8 @@ const Navbar = () => {
     'SUPERADMIN',
   ].includes(user?.role);
 
-  const isTeacher =
-    user?.role === 'DOCENTE';
-
-  const isParticipant =
-    user?.role === 'USER';
+  const isTeacher = user?.role === 'DOCENTE';
+  const isParticipant = user?.role === 'USER';
 
   const roleName =
     {
@@ -107,8 +100,7 @@ const Navbar = () => {
       : 'Capacitación';
 
   useEffect(() => {
-    const root =
-      document.getElementById('root');
+    const root = document.getElementById('root');
 
     root?.classList.toggle(
       'with-sidebar',
@@ -227,10 +219,7 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiUsers aria-hidden="true" />
-
-                  <span>
-                    Usuarios y seguimiento
-                  </span>
+                  <span>Usuarios y seguimiento</span>
                 </NavLink>
 
                 {user.role === 'ADMIN' && (
@@ -241,8 +230,16 @@ const Navbar = () => {
                       onClick={closeMenu}
                     >
                       <FiBookOpen aria-hidden="true" />
-
                       <span>Gestión de cursos</span>
+                    </NavLink>
+
+                    <NavLink
+                      to="/admin/course-dates"
+                      className={getLinkClass}
+                      onClick={closeMenu}
+                    >
+                      <FiCalendar aria-hidden="true" />
+                      <span>Fechas del curso</span>
                     </NavLink>
 
                     <NavLink
@@ -251,7 +248,6 @@ const Navbar = () => {
                       onClick={closeMenu}
                     >
                       <FiBarChart2 aria-hidden="true" />
-
                       <span>Encuestas del curso</span>
                     </NavLink>
                   </>
@@ -266,7 +262,6 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiBookOpen aria-hidden="true" />
-
                   <span>Mis cursos asignados</span>
                 </NavLink>
 
@@ -276,7 +271,6 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiTrendingUp aria-hidden="true" />
-
                   <span>Seguimiento</span>
                 </NavLink>
 
@@ -286,7 +280,6 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiMessageSquare aria-hidden="true" />
-
                   <span>Foros</span>
                 </NavLink>
               </>
@@ -299,7 +292,6 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiHome aria-hidden="true" />
-
                   <span>Inicio</span>
                 </NavLink>
 
@@ -309,7 +301,6 @@ const Navbar = () => {
                   onClick={closeMenu}
                 >
                   <FiGrid aria-hidden="true" />
-
                   <span>Cursos</span>
                 </NavLink>
               </>
@@ -333,7 +324,6 @@ const Navbar = () => {
                     onClick={closeMenu}
                   >
                     <FiTrendingUp aria-hidden="true" />
-
                     <span>Avance</span>
                   </NavLink>
 
@@ -350,7 +340,6 @@ const Navbar = () => {
                 onClick={closeMenu}
               >
                 <FiUser aria-hidden="true" />
-
                 <span>Mi perfil</span>
               </NavLink>
             </nav>
@@ -360,16 +349,11 @@ const Navbar = () => {
         <div className={styles.sidebarFooter}>
           <div className={styles.userInformation}>
             <div className={styles.userAvatar}>
-              {user.name
-                ?.charAt(0)
-                .toUpperCase() || 'U'}
+              {user.name?.charAt(0).toUpperCase() || 'U'}
             </div>
 
             <div>
-              <strong>
-                {user.name || 'Usuario'}
-              </strong>
-
+              <strong>{user.name || 'Usuario'}</strong>
               <span>{roleName}</span>
             </div>
           </div>
@@ -380,7 +364,6 @@ const Navbar = () => {
             onClick={handleLogout}
           >
             <FiLogOut aria-hidden="true" />
-
             Cerrar sesión
           </button>
         </div>

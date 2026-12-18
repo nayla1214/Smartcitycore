@@ -1,0 +1,197 @@
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #dce8ed;
+  border-radius: 14px;
+  background: #f8fbfc;
+  color: #234452;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.title svg {
+  color: #087f73;
+  font-size: 18px;
+}
+
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #ccdedf;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #087569;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summary,
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary > div {
+  min-width: 0;
+}
+
+.summary span {
+  display: block;
+  margin-bottom: 6px;
+  color: #71858f;
+  font-size: 12px;
+}
+
+.summary strong {
+  display: block;
+  color: #234452;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dates label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #385663;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dates input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #cadce2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #234452;
+  font: inherit;
+}
+
+.dates input:focus {
+  outline: 2px solid #70b5a8;
+  outline-offset: 2px;
+}
+
+.box .help {
+  margin: 12px 0 0;
+  color: #72858d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.saveButton,
+.cancelButton {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton {
+  background: #087f73;
+  color: #ffffff;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: #066b61;
+}
+
+.cancelButton {
+  border-color: #d1dfe4;
+  background: #ffffff;
+  color: #496570;
+}
+
+.fieldset:disabled button {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.editButton:focus-visible,
+.saveButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 3px;
+}
+
+.error,
+.success {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.error {
+  background: #fff0f0;
+  color: #a33737;
+}
+
+.success {
+  background: #e8f6ee;
+  color: #246144;
+}
+
+.loading {
+  color: #72858d;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .summary,
+  .dates {
+    grid-template-columns: 1fr;
+  }
+
+  .box {
+    padding: 15px;
+  }
+}

@@ -31,6 +31,7 @@ import {
 } from './pages/TeacherSupport';
 
 import AdminCourses from './pages/AdminCourses';
+import AdminCourseDates from './pages/AdminCourseDates';
 import AdminSurveys from './pages/AdminSurveys';
 
 import CourseDetail from './pages/CourseDetail';
@@ -70,22 +71,20 @@ const RoleRoute = ({ roles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  return roles.includes(user.role)
-    ? <Outlet />
-    : (
-      <Navigate
-        to={getRoleHome(user.role)}
-        replace
-      />
-    );
+  return roles.includes(user.role) ? (
+    <Outlet />
+  ) : (
+    <Navigate
+      to={getRoleHome(user.role)}
+      replace
+    />
+  );
 };
 
 const AccountPage = () => {
   const { user } = useContext(AuthContext);
 
-  if (
-    ['ADMIN', 'SUPERADMIN'].includes(user?.role)
-  ) {
+  if (['ADMIN', 'SUPERADMIN'].includes(user?.role)) {
     return <AdminAccount />;
   }
 
@@ -110,10 +109,7 @@ function App() {
             element={<PlatformInfo />}
           />
 
-          <Route
-            path="login"
-            element={<Login />}
-          />
+          <Route path="login" element={<Login />} />
 
           <Route
             path="register"
@@ -148,13 +144,16 @@ function App() {
               {/* Exclusivo del administrador tutor */}
 
               <Route
-                element={
-                  <RoleRoute roles={['ADMIN']} />
-                }
+                element={<RoleRoute roles={['ADMIN']} />}
               >
                 <Route
                   path="admin/courses"
                   element={<AdminCourses />}
+                />
+
+                <Route
+                  path="admin/course-dates"
+                  element={<AdminCourseDates />}
                 />
 
                 <Route
@@ -167,9 +166,7 @@ function App() {
             {/* Docentes */}
 
             <Route
-              element={
-                <RoleRoute roles={['DOCENTE']} />
-              }
+              element={<RoleRoute roles={['DOCENTE']} />}
             >
               <Route
                 path="docente"
@@ -190,9 +187,7 @@ function App() {
             {/* Participantes */}
 
             <Route
-              element={
-                <RoleRoute roles={['USER']} />
-              }
+              element={<RoleRoute roles={['USER']} />}
             >
               <Route
                 path="dashboard"
@@ -216,23 +211,17 @@ function App() {
 
               <Route
                 path="module/1/integrative-evaluation"
-                element={
-                  <ModuleIntegrativeEvaluation />
-                }
+                element={<ModuleIntegrativeEvaluation />}
               />
 
               <Route
                 path="module/2/integrative-evaluation"
-                element={
-                  <Module2IntegrativeEvaluation />
-                }
+                element={<Module2IntegrativeEvaluation />}
               />
 
               <Route
                 path="module/3/integrative-evaluation"
-                element={
-                  <Module3IntegrativeEvaluation />
-                }
+                element={<Module3IntegrativeEvaluation />}
               />
 
               <Route

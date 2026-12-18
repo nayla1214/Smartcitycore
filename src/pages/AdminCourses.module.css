@@ -363,3 +363,20 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.courseSelect {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #cbd7e8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #253b59;
+  font: inherit;
+  font-weight: 400;
+}
+
+.courseSelect:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 3px;
+}

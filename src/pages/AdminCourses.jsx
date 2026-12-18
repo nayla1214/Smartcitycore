@@ -15,6 +15,7 @@ import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
 import styles from './AdminCourses.module.css';
 
+
 const emptyCourse = () => ({
   name: '',
   description: '',
@@ -570,6 +571,7 @@ const AdminCourses = () => {
                 <h2>{selectedCourse.name}</h2>
 
                 <p>{selectedCourse.description}</p>
+ 
               </div>
 
               <div className={styles.actions}>

@@ -13,7 +13,7 @@ import {
 import { FiBookOpen } from 'react-icons/fi';
 import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
-
+import CourseAvailability from '../components/CourseAvailability';
 import defaultCourseImage from '../assets/ciudad1.jpg';
 import styles from './Dashboard.module.css';
 
@@ -610,60 +610,30 @@ const Dashboard = () => {
                           'Consulta el contenido disponible de este curso.'}
                       </p>
 
-                      {isAdmin ? (
-                        <Link
-                          to={
-                            user?.role === 'ADMIN'
-                              ? '/admin/courses'
-                              : '/admin'
-                          }
-                          className={
-                            styles.courseButton
-                          }
-                        >
-                          Ir a administración
-                        </Link>
-                      ) : !hasModules ? (
-                        <button
-                          type="button"
-                          className={
-                            styles.courseButton
-                          }
-                          disabled
-                        >
-                          Contenido en preparación
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className={
-                            styles.courseButton
-                          }
-                          aria-haspopup={
-                            hasStarted
-                              ? undefined
-                              : 'dialog'
-                          }
-                          aria-busy={
-                            !hasStarted &&
-                            checkingStarted
-                          }
-                          disabled={
-                            !hasStarted &&
-                            (
-                              checkingStarted ||
-                              Boolean(startedError)
-                            )
-                          }
-                          onClick={(event) =>
-                            beginCourse(course, event)
-                          }
-                        >
-                          {hasStarted
-                            ? 'Continuar'
-                            : 'Comenzar curso'}
-                        </button>
-                      )}
+                     
+                    {isAdmin ? (
+  <Link
+    to={
+      user?.role === 'ADMIN'
+        ? '/admin/courses'
+        : '/admin'
+    }
+    className={styles.courseButton}
+  >
+    Ir a administración
+  </Link>
+) : (
+  <CourseAvailability
+    courseId={course.id}
+    hasStarted={hasStarted}
+    hasModules={hasModules}
+    checkingStarted={checkingStarted}
+    startedError={startedError}
+    onEnter={(event) =>
+      beginCourse(course, event)
+    }
+  />
+)}
                     </div>
                   </article>
                 );

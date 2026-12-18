@@ -1,0 +1,100 @@
+.container {
+  margin-top: 16px;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #e7edf3;
+  border-bottom: 1px solid #e7edf3;
+}
+
+.dates > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dates svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #087f73;
+  font-size: 16px;
+}
+
+.dates span {
+  display: block;
+  margin-bottom: 5px;
+  color: #7b8a9b;
+  font-size: 11px;
+}
+
+.dates strong {
+  display: block;
+  color: #294451;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-flex;
+  margin: 14px 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.available {
+  background: #e8f7ef;
+  color: #247047;
+}
+
+.closed {
+  background: #fff3dc;
+  color: #8b641b;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgb(37 99 235 / 18%);
+}
+
+.button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.button:disabled {
+  background: #edf1f5;
+  color: #708092;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 3px;
+}
+
+.error {
+  margin: 12px 0;
+  color: #a33737;
+  font-size: 12px;
+  line-height: 1.6;
+}
